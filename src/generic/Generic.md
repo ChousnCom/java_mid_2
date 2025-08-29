@@ -145,6 +145,65 @@ GenericBox<Double> doubleBox = new GenericBox<>(); //타입 추론
 
 #### 제네릭 타입의 인자로 기본형은 사용불가하고, 대신에 래퍼 클래스를 사용해야 함.
 
+# -타입 매개변수 상한-
+```java
+public class AnimalHospitalV3 <T extends Animal>{
+    private T animal;
+
+    public void set(T animal) {
+        this.animal = animal;
+    }
+
+    public void checkUp(){
+        System.out.println("동물 이름 : " + animal.getName());
+        System.out.println("동물 크기  :" + animal.getSize());
+    }
+
+    public T bigger(T target){
+        return animal.getSize()>target.getSize()?animal:target;
+    }
+}
+
+public class AnimalHospitalMain3 {
+    public static void main(String[] args) {
+        Dog dog = new Dog("개1",100);
+        Cat cat = new Cat("고양이1",30);
+
+        AnimalHospitalV3<Dog> dogHospital = new  AnimalHospitalV3<>();
+        AnimalHospitalV3<Cat> catHospital = new AnimalHospitalV3<>();
+        // AnimalHospitalV3<Integer> 동물이 아닌 다른 타입은 선언 불가.
+
+        //1. 개 추가
+        dogHospital.set(dog);
+
+        //1-1 개 병원에 고양이 추가 시도.
+        //dogHospital.set(cat); -> 추가 불가함. -> dogHospital은 생성 시점에 Dog로 타입이 정해져있기 때문
+
+        //1-2 개 현재 상태 반환
+        dogHospital.checkUp();
+
+        //2. 고양이 추가
+        catHospital.set(cat);
+
+        //2-1 고양이 병원에 개 추가해 보기
+        //catHospital.set(dog); -> 역시 컴파일 오류
+
+        //2-2 고양이 상태 출력
+        catHospital.checkUp();
+
+        //3. 더 큰 강아지 찾아보기
+        Dog biggerDog = dogHospital.bigger(new Dog("강아지2",300));
+        System.out.println("biggerDog : " + biggerDog );
+    }
+}
+```
+#### 다음과 같은 코드를 보자. 타입 매개변수를 상한을 두지 않고 해당 순수 제네릭 만으로 구현을 하려 했으나,
+#### Animal 에 대한 메서드에 접근이 불가 했음 -> 메서드 작성 시점에서 T 는 어떤 타입인지 정의되지 않았기 때문.
+#### 따라서 해당 문제를 -> <T extends Animal> 과 같이 타입 매개변수에 Animal이라는 상한을 두어
+#### Animal과 그 하위의 자식들의 타입만 접근 가능하도록 제약을 걺.
+#### 그 결과 타입 안정성과 코드의 재사용이 가능하게 됨.
+
+### 와일드 카드 <?> 키워드로 모든 타입이 올 수 있으나, 일반적인 메서드에 사용가능하며 단순히 매개변수로 제네릭 타입을 받는 것. 상한 및 하한 지정 가능.
 
 
 
